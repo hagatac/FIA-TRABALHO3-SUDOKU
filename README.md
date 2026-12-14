@@ -1,7 +1,9 @@
 # Trabalho 3 — Raciocínio em NeSy AI: Sudoku 4x4 com LTN, LBM e MaxSAT
 
 **Disciplina:** Inteligência Artificial Neuro-Simbólica
+
 **Professor:** Edjard Mota 
+
 **Alunos:** 
 * Adrya Vieira
 * Hágata Rodrigues
