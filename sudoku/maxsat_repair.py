@@ -134,7 +134,7 @@ def repair(board, solver_fn, clauses=None, heuristic="degree",
         if verbose:
             print(f"iter {it}: {len(violadas)} violações, reset {resetar}")
 
-        if not violadas or it == max_iter:
+        if not violadas or it == max_iter or not resetar:
             break
         for r, c in resetar:
             atual[r - 1][c - 1] = 0
