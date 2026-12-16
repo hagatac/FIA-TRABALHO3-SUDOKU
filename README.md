@@ -85,7 +85,8 @@ trabalho3-sudoku/
 ├── docs/
 │   ├── teoria.md                    ← leitura obrigatória
 │   ├── neurosymbolic_resumo.md      ← resumo de NeSy AI
-│   └── ANALISE.md                   ← template que você preenche (entrega)
+│   ├── ANALISE.md                   ← template que você preenche (entrega)
+│   └── traces_lbm.md                ← traces do LBM (gerado por scripts/lbm_trace.py)
 ├── sudoku/
 │   ├── __init__.py
 │   ├── kb.py                        ← cláusulas R1–R5 (TODO)
@@ -96,8 +97,13 @@ trabalho3-sudoku/
 │   ├── gen_benchmark.py             ← gera data/benchmark.csv (30 tabuleiros)
 │   ├── analysis.py                  ← comparação par a par LTN x LBM
 │   └── _grader.py                   ← NÃO MODIFICAR (uso do professor)
+├── scripts/
+│   ├── calibrate_lbm.py             ← calibração do SA do LBM (λ, T, passos)
+│   ├── lbm_report.py                ← números do LBM para o ANALISE.md
+│   └── lbm_trace.py                 ← gera docs/traces_lbm.md (traces do LBM)
 ├── tests/
-│   └── test_kb.py                   ← testes da KB (448+p, 288 soluções, ...)
+│   ├── test_kb.py                   ← testes da KB (448+p, 288 soluções, ...)
+│   └── test_lbm.py                  ← testes do LBM (energia, SA, geração a partir do vazio)
 └── data/
     ├── sample_boards.csv            ← 6 tabuleiros de exemplo (do professor)
     └── benchmark.csv                ← 30 tabuleiros (10 easy + 10 medium + 10 hard)
@@ -255,10 +261,10 @@ _(preencher após a rodada final: colar a seção "1. Resumo" de
 ### Hiperparâmetros do LTN e do LBM     
 | Método | Valores | Como foram escolhidos |
 |---|---|---|
-| LBM | `lam=1.0`, T: 1.0 → 0.1 (geométrico), 20 000 passos, 3 reinícios | `python -m scripts.calibrate_lbm` (os do template, λ=10 e T 5→0.05, davam ~41%) |
+| LBM | `lam=1.0`, T: 1.0 → 0.1 (geométrico), 20 000 passos, 3 reinícios | `python -m scripts.calibrate_lbm` (7 tabuleiros: 6 do professor + vazio; os do template, λ=10 e T 5→0.05, davam ~41% contra ~71% = 100% dos resolvíveis) |
 | LTN | Adam, `lr=1e-2`, 2000 iterações, `lambda_prefilled=10`; Exists p=6, Forall p=4, SatAgg p=2; ruído inicial 1e-4; para ao achar tabuleiro válido | Testes nos tabuleiros de `data/benchmark.csv` |
 
-Scripts do LBM: `python -m pytest tests/test_lbm.py`, `python -m scripts.calibrate_lbm`, `python -m scripts.lbm_report`.
+Scripts do LBM: `python -m pytest tests/test_lbm.py`, `python -m scripts.calibrate_lbm` (`--all` usa os 30 do benchmark), `python -m scripts.lbm_report` e `python -m scripts.lbm_trace`.
 
 ---
 
