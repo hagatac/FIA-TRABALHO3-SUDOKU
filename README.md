@@ -252,6 +252,13 @@ R1–R4 como cláusulas.
 _(preencher após a rodada final: colar a seção "1. Resumo" de
 `docs/resultados_auto.md`)_
 
+### Hiperparâmetros do LBM     
+| Método | Valores | Como foram escolhidos |
+|---|---|---|
+| LBM | `lam=1.0`, T: 1.0 → 0.1 (geométrico), 20 000 passos, 3 reinícios | `python -m scripts.calibrate_lbm` (os do template, λ=10 e T 5→0.05, davam ~41%) |
+
+Scripts do LBM: `python -m pytest tests/test_lbm.py`, `python -m scripts.calibrate_lbm`, `python -m scripts.lbm_report`.
+
 ---
 
 ## Entregáveis (no seu repositório GitHub)
