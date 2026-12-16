@@ -1,6 +1,6 @@
 # Análise Crítica — Trabalho 3
 
-**Equipe:** [nomes]
+**Equipe:** Adrya Vieira, Hágata Rodrigues, Luís Abdalla, Rafaelly dos Anjos
 **Repositório:** [link]
 
 > Preencha (>= 1200 palavras). Indique quem escreveu qual seção.
