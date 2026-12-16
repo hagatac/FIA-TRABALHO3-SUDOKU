@@ -252,10 +252,11 @@ R1–R4 como cláusulas.
 _(preencher após a rodada final: colar a seção "1. Resumo" de
 `docs/resultados_auto.md`)_
 
-### Hiperparâmetros do LBM     
+### Hiperparâmetros do LTN e do LBM     
 | Método | Valores | Como foram escolhidos |
 |---|---|---|
 | LBM | `lam=1.0`, T: 1.0 → 0.1 (geométrico), 20 000 passos, 3 reinícios | `python -m scripts.calibrate_lbm` (os do template, λ=10 e T 5→0.05, davam ~41%) |
+| LTN | Adam, `lr=1e-2`, 2000 iterações, `lambda_prefilled=10`; Exists p=6, Forall p=4, SatAgg p=2; ruído inicial 1e-4; para ao achar tabuleiro válido | Testes nos tabuleiros de `data/benchmark.csv` |
 
 Scripts do LBM: `python -m pytest tests/test_lbm.py`, `python -m scripts.calibrate_lbm`, `python -m scripts.lbm_report`.
 
