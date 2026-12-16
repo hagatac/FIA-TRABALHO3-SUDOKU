@@ -1,7 +1,7 @@
 # Análise Crítica — Trabalho 3
 
 **Equipe:** Adrya Vieira, Hágata Rodrigues, Luís Abdalla, Rafaelly dos Anjos
-**Repositório:** 
+**Repositório:** https://github.com/hagatac/FIA-TRABALHO3-SUDOKU/tree/main
 
 > Preencha (>= 1200 palavras). Indique quem escreveu qual seção.
 
