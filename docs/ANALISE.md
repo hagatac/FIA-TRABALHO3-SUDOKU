@@ -126,3 +126,8 @@ Mostre pelo menos 3 casos completos com:
 ## 5. Referências consultadas
 
 - [artigos, blogs, LLMs, Stack Overflow, etc.]
+-  Tran, Mota & d'Avila Garcez (2026). Reasoning in Neurosymbolic AI: Logical Boltzmann Machines.
+- Hinton (2002). Training products of experts by minimizing contrastive divergence.
+- Kirkpatrick, Gelatt & Vecchi (1983). Optimization by simulated annealing. *Science*, 220.
+- Claude (Anthropic) foi usado como assistente para escrever e depurar o `lbm_solver.py` e os scripts de calibração.
+
