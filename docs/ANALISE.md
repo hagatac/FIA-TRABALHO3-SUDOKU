@@ -5,7 +5,7 @@
 
 > Preencha (>= 1200 palavras). Indique quem escreveu qual seção.
 
-## 1. Contexto e abordagens (150 palavras) — por Pessoa 3 (LBM)
+## 1. Contexto e abordagens (150 palavras) — por Luís Abdalla (LBM)
 
 O Sudoku é um problema de **raciocínio**, não de busca cega: as regras R1–R5 restringem
 o espaço de 4^16 tabuleiros possíveis e resolver é encontrar um *modelo* da base de
@@ -20,7 +20,7 @@ relaxar e o solver é chamado de novo.
 O LBM é chamado de **generativo** porque `p(x) ∝ exp(−E(x))` é uma distribuição sobre
 configurações *completas* do tabuleiro, concentrada nos modelos da KB. Amostrar dela *produz*
 tabuleiros: não há entrada a classificar, só uma distribuição da qual sortear. Partindo do
-tabuleiro vazio, 200 sementes geraram 200 Sudokus válidos, 148 deles distintos.
+tabuleiro vazio, 200 sementes geraram 200 Sudokus válidos, 148 deles distintos (cerca de 0,1 s cada).
 
 ## 2. Resultados (300 palavras + tabelas) — por [nome]
 
@@ -73,7 +73,7 @@ dois métodos. Responda:
 
 **Respostas (por [Pessoa 1], perguntas 1–4; a 5 é de [Pessoa 2] e [Pessoa 3]):**
 
-5. *Padrão de erro?* — **LBM (por Pessoa 3).** Das 90 execuções, o LBM falhou em 6, todas nos
+5. *Padrão de erro?* — **LBM (por Luís Abdalla).** Das 90 execuções, o LBM falhou em 6, todas nos
    dois tabuleiros sem solução (#10 e #20) × 3 sementes. Nessas falhas as violações se
    distribuem entre as regras: R1 20,6%, R2 23,5%, R3 35,3% e R4 20,6% (seção 6 de
    `resultados_auto.md`). O LBM **pode violar R1**, isto é, deixar uma célula sem valor,
@@ -100,7 +100,7 @@ dois métodos. Responda:
    ambiguidade. O LTN também sempre devolve uma grade completa, porque o argmax preenche todas
    as células, mas isso não significa que a grade esteja certa.
 
-7. *Quando o LBM foi melhor?* — Nos tabuleiros médios e difíceis. Resolveu 100% dos tabuleiros
+7. *Quando o LBM foi melhor?* (por Luís Abdalla) — Nos tabuleiros médios e difíceis. Resolveu 100% dos tabuleiros
    que têm solução (os únicos 6 fracassos são os dois tabuleiros inconsistentes), contra 78 de 90
    do LTN no total, e foi em média cerca de 12 vezes mais rápido (0,22 s contra 2,56 s). A
    diferença na taxa de solução cresce com a dificuldade: o LTN resolve 100% dos fáceis, 83% dos
@@ -110,19 +110,20 @@ dois métodos. Responda:
    argmax viola R2–R4. Na concordância, quando os dois resolveram (78 pares), chegaram sempre ao
    mesmo tabuleiro.
 
-10. *O LBM gerou soluções a partir do vazio?* — Sim. Com o tabuleiro vazio (nenhuma pista), 200
-    sementes chegaram a energia zero, em 0,09 s em média, produzindo **148 grades distintas**
+10. *O LBM gerou soluções a partir do vazio?* (por Luís Abdalla) — Sim. Com o tabuleiro vazio (nenhuma pista), 200
+    sementes chegaram a energia zero, em cerca de 0,1 s em média, produzindo **148 grades distintas**
     das 288 que existem. Isso ilustra o caráter generativo: o modelo não memoriza uma resposta,
     ele define uma distribuição cuja massa está nos modelos da KB e a semente escolhe qual
     sortear. O mesmo efeito aparece no tabuleiro #21, que tem duas soluções: sementes diferentes
     chegam a soluções diferentes, ambas válidas.
 
-11. *Limitações* — **LBM (Pessoa 3):** é estocástico, então não há garantia de achar a solução,
+11. *Limitações* — **LBM (Luís Abdalla):** é estocástico, então não há garantia de achar a solução,
     só probabilidade controlada por número de passos e reinícios. É sensível à razão λ/T: com
     os valores sugeridos no template (λ=10, T de 5 a 0,05) o sucesso foi de ~41% na
-    calibração (o máximo possível era 71%, pois 2 dos 7 tabuleiros testados eram impossíveis),
+    calibração (`python -m scripts.calibrate_lbm`: 7 tabuleiros, os 6 do professor mais o vazio; o
+    máximo possível era 71%, pois 2 dos 7 eram impossíveis),
     contra 71% — isto é, 100% dos resolvíveis — com λ=1 e T de 1 a 0,1. Não prova insatisfatibilidade: num
-    tabuleiro impossível apenas esgota o orçamento (~1,5 s com 3 reinícios) e devolve um
+    tabuleiro impossível apenas esgota o orçamento (cerca de 2 s com 3 reinícios) e devolve um
     estado com violações. E escala mal: em 9×9 são 729 variáveis. _[Pessoa 4: do MaxSAT]_
 
     **LTN (por Pessoa 2):** é muito sensível à configuração. Com os operadores e o ruído
@@ -141,6 +142,24 @@ Mostre pelo menos 3 casos completos com:
 - trace do MaxSAT (violações + células resetadas por iteração);
 - solução final e número total de reparos.
 
+### 4.1 Traces do LBM — por Luís Abdalla (Pessoa 3)
+
+Os traces completos (energia por passo, tabuleiro inicial e solução final) estão em
+`docs/traces_lbm.md`, gerados por `python -m scripts.lbm_trace` com a semente 0. Resumo:
+
+- **Caso 1 — tabuleiro #22 (difícil, 4 pistas): o reinício salva a busca.** A energia cai de 33
+  para 4 violações em cerca de 6 000 passos e o 1º reinício fica preso aí até o passo 20 000
+  (mínimo local). O 2º reinício parte de outro ruído e chega à energia 0 no passo 6 213.
+- **Caso 2 — tabuleiro #21 (duas soluções): amostragem.** A semente 0 resolve no passo 1 580 e a
+  semente 1 no passo 1 999, com soluções válidas que diferem em 12 células. O LBM sorteia entre
+  os modelos da KB.
+- **Caso 3 — tabuleiro #10 (sem solução), LBM + MaxSAT (degree).** O LBM sozinho termina com 6
+  violações depois de esgotar os 3 reinícios (cerca de 2 s). No laço de reparo, a iteração 0 mede
+  25 violações no tabuleiro decodificado e reseta a pista da célula (2,1). Na iteração 1 há 0
+  violações, com 1 reparo.
+
+Os traces do LTN e a comparação das heurísticas ficam com as Pessoas 2 e 4.
+
 ## 5. Referências consultadas
 
 -  Tran, Mota & d'Avila Garcez (2026). Reasoning in Neurosymbolic AI: Logical Boltzmann Machines.
@@ -150,4 +169,3 @@ Mostre pelo menos 3 casos completos com:
 - Badreddine et al. (2022). Logic Tensor Networks. *Artificial Intelligence*, 303.
 - LTNtorch (biblioteca usada no `ltn_solver.py`).
 - Claude (Anthropic) foi usado como assistente para escrever e testar o `ltn_solver.py` e as partes do LTN nesta análise.
-
