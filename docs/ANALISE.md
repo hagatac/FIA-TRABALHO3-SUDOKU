@@ -73,17 +73,20 @@ dois métodos. Responda:
 
 **Respostas (por [Pessoa 1], perguntas 1–4; a 5 é de [Pessoa 2] e [Pessoa 3]):**
 
-1. *Solução idêntica?* — _preencher: tabela "tabuleiro × células
-   diferentes" (seção 2 de `resultados_auto.md`), nº de pares idênticos e média
-   de células diferentes por dificuldade. Lembrar: tabuleiros com mais de uma
-   solução podem divergir sem que nenhum esteja errado._
-2. *Qual chegou primeiro?* — _preencher: tempo médio de LTN e LBM por
-   dificuldade (seção 3) e se a ordem muda._
-3. *Estabilidade?* — _preencher: variância do tempo e das violações residuais
-   entre as 3 sementes, e em quantos tabuleiros o resultado final muda
-   (seção 4)._
-4. *Qualidade?* — _preencher: matriz de concordância (seção 5) e se, quando
-   um falha, o outro falha no mesmo tabuleiro._
+5. *Padrão de erro?* — **LBM (por Pessoa 3).** Das 90 execuções, o LBM falhou em 6, todas nos
+   dois tabuleiros sem solução (#10 e #20) × 3 sementes. Nessas falhas as violações se
+   distribuem entre as regras: R1 20,6%, R2 23,5%, R3 35,3% e R4 20,6% (seção 6 de
+   `resultados_auto.md`). O LBM **pode violar R1**, isto é, deixar uma célula sem valor,
+   porque a energia soma todas as cláusulas com o mesmo peso e o estado de menor energia de
+   um problema inconsistente não é necessariamente uma grade completa. **LTN:** nas 28
+   falhas, R1 = 0%, R2 = 35,1%, R3 = 45,5% e R4 = 19,5%. O LTN nunca viola R1 porque o argmax
+   sempre atribui um valor a cada célula; os conflitos aparecem em linhas, colunas e blocos.
+   Isso revela a natureza de cada mecanismo: o gradiente trabalha com valores *contínuos* e
+   só "decide" ao final (por isso falha na coordenação entre células, que é o que R2–R4
+   exigem), enquanto o LBM trabalha o tempo todo com estados *discretos* e trata a KB de forma
+   global e simétrica, de modo que suas falhas refletem a inconsistência real do tabuleiro, e
+   não uma limitação do método. Os 22 casos em que só o LTN falha mostram a diferença: o LBM
+   os resolve.
 
 ### 3.2 Discussão geral
 
