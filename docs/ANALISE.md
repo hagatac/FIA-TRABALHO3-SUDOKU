@@ -89,15 +89,32 @@ dois métodos. Responda:
    os resolve.
 
 ### 3.2 Discussão geral
+7. *Quando o LBM foi melhor?* — Em quase tudo. Resolveu 100% dos tabuleiros que têm solução
+   (os únicos 6 fracassos são os dois tabuleiros inconsistentes) contra 62 de 90 do LTN, e foi
+   de 5 a 12 vezes mais rápido (tempo médio 0,22 s contra 1,17 s; razão LBM/LTN de 0,08 nos
+   fáceis a 0,21 nos difíceis). A vantagem cresce com a dificuldade: o LTN resolve 93% dos
+   fáceis, 70% dos médios e 43% dos difíceis, enquanto o LBM fica em 100%, 90% e 90% (o
+   restante são os insatisfatíveis). A razão é que o SA aceita pioras ocasionais e consegue
+   sair de mínimos locais, ao passo que o gradiente do LTN fica preso em soluções fuzzy
+   "quase boas" cujo argmax viola R2–R4. Na concordância, nunca houve caso em que o LTN
+   resolveu e o LBM não.
 
-6. Quando LTN foi melhor? Por quê?
-7. Quando LBM foi melhor? Por quê?
-8. Qual heurística do MaxSAT teve melhor desempenho? Por quê?
-9. Qual dos dois métodos se beneficia mais do MaxSAT?
-10. O LBM gerou soluções a partir do vazio? O que isso ilustra?
-11. Limitações de cada abordagem.
+10. *O LBM gerou soluções a partir do vazio?* — Sim. Com o tabuleiro vazio (nenhuma pista), 200
+    sementes chegaram a energia zero, em 0,09 s em média, produzindo **148 grades distintas**
+    das 288 que existem. Isso ilustra o caráter generativo: o modelo não memoriza uma resposta,
+    ele define uma distribuição cuja massa está nos modelos da KB e a semente escolhe qual
+    sortear. O mesmo efeito aparece no tabuleiro #21, que tem duas soluções: sementes diferentes
+    chegam a soluções diferentes, ambas válidas.
 
-
+11. *Limitações* — **LBM (Pessoa 3):** é estocástico, então não há garantia de achar a solução,
+    só probabilidade controlada por número de passos e reinícios. É sensível à razão λ/T: com
+    os valores sugeridos no template (λ=10, T de 5 a 0,05) o sucesso foi de ~41% na
+    calibração (o máximo possível era 71%, pois 2 dos 7 tabuleiros testados eram impossíveis),
+    contra 71% — isto é, 100% dos resolvíveis — com λ=1 e T de 1 a 0,1. Não prova insatisfatibilidade: num
+    tabuleiro impossível apenas esgota o orçamento (~1,5 s com 3 reinícios) e devolve um
+    estado com violações. E escala mal: em 9×9 são 729 variáveis. _[Pessoa 2: limitações do
+    LTN; Pessoa 4: do MaxSAT]_
+    
 ## 4. Trace de resolução (obrigatório)
 
 Mostre pelo menos 3 casos completos com:
