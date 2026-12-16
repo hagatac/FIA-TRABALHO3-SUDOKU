@@ -1,17 +1,29 @@
-"""Calibração do SA do LBM (Pessoa 3).
+"""Calibração do SA do LBM.
 
 Varre (lam, tau_init, tau_final, n_steps) e mede a taxa de sucesso (energia 0 em
 um único reinício) em vários tabuleiros e sementes.
-Uso: python -m scripts.calibrate_lbm
+
+Por padrão usa o CONJUNTO DE CALIBRAÇÃO original: os 6 tabuleiros do professor
+(posições 0, 1, 10, 11, 20, 21 do benchmark) + o tabuleiro vazio = 7 tabuleiros, dos
+quais 2 (#10 e #20) não têm solução. É com ele que o ANALISE.md reporta ~41% (template:
+lam=10, T 5->0.05) contra ~71% = 100% dos resolvíveis (lam=1, T 1->0.1).
+Com --all usa os 30 do benchmark + vazio.
+
+Uso: python -m scripts.calibrate_lbm [--all]
 """
 import csv, itertools, time
 import numpy as np
 from sudoku.kb import build_kb
 from sudoku.lbm_solver import LogicalBoltzmannMachine, board_to_state
 
-def load(path="data/benchmark.csv"):
+CALIB_IDX = (0, 1, 10, 11, 20, 21)   # tabuleiros do professor dentro do benchmark.csv
+
+def load(path="data/benchmark.csv", only=None):
+    """Lê o benchmark (+ tabuleiro vazio). only = índices a manter (None = todos)."""
     out = []
-    for r in csv.reader(open(path)):
+    for i, r in enumerate(csv.reader(open(path))):
+        if only is not None and i not in only:
+            continue
         v = list(map(int, r[:16])); out.append(([v[i*4:(i+1)*4] for i in range(4)], r[16]))
     out.append(([[0]*4 for _ in range(4)], "vazio"))
     return out
@@ -51,7 +63,8 @@ def success_rate(boards, lam, ti, tf, steps, seeds):
     return wins / tot, (time.perf_counter() - t0) / tot
 
 if __name__ == "__main__":
-    boards = load()
+    import sys
+    boards = load(only=None if "--all" in sys.argv else CALIB_IDX)
     for b, d in boards: print(d, "tem solução:", has_solution(b))
     seeds = range(8)
     print("\nlam tau_i tau_f steps | sucesso  tempo/run(s)")
