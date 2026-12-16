@@ -1,7 +1,7 @@
 # Análise Crítica — Trabalho 3
 
 **Equipe:** Adrya Vieira, Hágata Rodrigues, Luís Abdalla, Rafaelly dos Anjos
-**Repositório:** [link]
+**Repositório:** 
 
 > Preencha (>= 1200 palavras). Indique quem escreveu qual seção.
 
@@ -22,9 +22,9 @@ configurações *completas* do tabuleiro, concentrada nos modelos da KB. Amostra
 tabuleiros: não há entrada a classificar, só uma distribuição da qual sortear. Partindo do
 tabuleiro vazio, 200 sementes geraram 200 Sudokus válidos, 148 deles distintos (cerca de 0,1 s cada).
 
-## 2. Resultados (300 palavras + tabelas) — por [nome]
+## 2. Resultados (300 palavras + tabelas) — por Hágata Rodrigues (§2.1–2.3) e Rafaelly dos Anjos (§2.4)
 
-> **§2.1–2.3 e §3.1 (perguntas 1–4) — por [Pessoa 1].** Números vêm de
+> **§2.1–2.3 e §3.1 (perguntas 1–4) — por Hágata Rodrigues.** Números vêm de
 > `docs/resultados_auto.md` (gerado por `python -m sudoku.analysis` sobre o
 > `results.csv` final; 30 tabuleiros × 3 sementes). "Resolvido" = grade
 > completa que satisfaz R1–R4; as pistas são soft (ver README).
@@ -53,7 +53,7 @@ tabuleiro vazio, 200 sementes geraram 200 Sudokus válidos, 148 deles distintos 
 | random | | |
 | greedy | | |
 
-## 3. Discussão (500 palavras) — por [nome]
+## 3. Discussão (500 palavras) — por Hágata Rodrigues, Adrya Vieira, Luís Abdalla e Rafaelly dos Anjos
 
 ### 3.1 Comparação direta LTN × LBM
 
@@ -71,7 +71,7 @@ dois métodos. Responda:
 5. **Padrão de erro:** quando LTN falha, ele tende a violar quais
    regras (R1, R2, R3 ou R4)? E o LBM?
 
-**Respostas (por [Pessoa 1], perguntas 1–4; a 5 é de [Pessoa 2] e Luís Abdalla):**
+**Respostas (por Hágata Rodrigues, perguntas 1–4; a 5 é de Adrya Vieira e Luís Abdalla):**
 
 5. *Padrão de erro?* — **LBM (por Luís Abdalla).** Das 90 execuções, o LBM falhou em 6, todas nos
    dois tabuleiros sem solução (#10 e #20) × 3 sementes. Nessas falhas as violações se
@@ -80,7 +80,7 @@ dois métodos. Responda:
    porque a energia soma todas as cláusulas com o mesmo peso e o estado de menor energia de
    um problema inconsistente não é necessariamente uma grade completa. 
 
-   **LTN (por Pessoa 2).** Das 90 execuções, o LTN falhou em 12: 6 nos dois tabuleiros sem
+   **LTN (por Adrya Vieira).** Das 90 execuções, o LTN falhou em 12: 6 nos dois tabuleiros sem
    solução (#10 e #20) e 6 em tabuleiros que têm solução (#12, #21 e #29). Nas falhas, as
    violações foram R1 = 0%, R2 = 34,2%, R3 = 30,3% e R4 = 35,5%, ou seja, ficaram divididas de
    forma parecida entre linhas, colunas e blocos. O LTN não viola R1 porque o argmax sempre
@@ -92,7 +92,7 @@ dois métodos. Responda:
 
 
 ### 3.2 Discussão geral
-6. *Quando o LTN foi melhor? Por quê?* (por Pessoa 2) — Neste benchmark, o LTN não foi
+6. *Quando o LTN foi melhor? Por quê?* (por Adrya Vieira) — Neste benchmark, o LTN não foi
    melhor que o LBM em taxa de solução: não houve nenhum par (tabuleiro, semente) em que só o
    LTN resolvesse, e ele foi mais rápido em apenas 1 dos 90 pares. O ponto forte dele aparece
    nos tabuleiros fáceis, em que empata com o LBM (30 de 30) com tempo médio abaixo de
@@ -125,9 +125,9 @@ dois métodos. Responda:
     máximo possível era 71%, pois 2 dos 7 eram impossíveis),
     contra 71% — isto é, 100% dos resolvíveis — com λ=1 e T de 1 a 0,1. Não prova insatisfatibilidade: num
     tabuleiro impossível apenas esgota o orçamento (cerca de 2 s com 3 reinícios) e devolve um
-    estado com violações. E escala mal: em 9×9 são 729 variáveis. _[Pessoa 4: do MaxSAT]_
+    estado com violações. E escala mal: em 9×9 são 729 variáveis. _[Rafaelly dos Anjos: do MaxSAT]_
 
-    **LTN (por Pessoa 2):** é muito sensível à configuração. Com os operadores e o ruído
+    **LTN (por Adrya Vieira):** é muito sensível à configuração. Com os operadores e o ruído
     inicial testados primeiro, ele não resolveu nenhum dos 3 tabuleiros da amostra. O principal
     problema estava na inicialização: com um ruído de desvio 0,1 o Adam provavelmente "decide" valores ao acaso
     antes de as pistas se propagarem, por isso o tensor começa quase em zero (desvio 0,0001).
@@ -143,7 +143,7 @@ Mostre pelo menos 3 casos completos com:
 - trace do MaxSAT (violações + células resetadas por iteração);
 - solução final e número total de reparos.
 
-### 4.1 Traces do LBM — por Luís Abdalla (Pessoa 3)
+### 4.1 Traces do LBM — por Luís Abdalla
 
 Os traces completos (energia por passo, tabuleiro inicial e solução final) estão em
 `docs/traces_lbm.md`, gerados por `python -m scripts.lbm_trace` com a semente 0. Resumo:
@@ -159,7 +159,7 @@ Os traces completos (energia por passo, tabuleiro inicial e solução final) est
   25 violações no tabuleiro decodificado e reseta a pista da célula (2,1). Na iteração 1 há 0
   violações, com 1 reparo.
 
-Os traces do LTN e a comparação das heurísticas ficam com as Pessoas 2 e 4.
+Os traces do LTN e a comparação das heurísticas ficam com Adrya Vieira e Rafaelly dos Anjos.
 
 ## 5. Referências consultadas
 
