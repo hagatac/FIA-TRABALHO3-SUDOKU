@@ -71,7 +71,7 @@ dois métodos. Responda:
 5. **Padrão de erro:** quando LTN falha, ele tende a violar quais
    regras (R1, R2, R3 ou R4)? E o LBM?
 
-**Respostas (por [Pessoa 1], perguntas 1–4; a 5 é de [Pessoa 2] e [Pessoa 3]):**
+**Respostas (por [Pessoa 1], perguntas 1–4; a 5 é de [Pessoa 2] e Luís Abdalla):**
 
 5. *Padrão de erro?* — **LBM (por Luís Abdalla).** Das 90 execuções, o LBM falhou em 6, todas nos
    dois tabuleiros sem solução (#10 e #20) × 3 sementes. Nessas falhas as violações se
@@ -102,7 +102,8 @@ dois métodos. Responda:
 
 7. *Quando o LBM foi melhor?* (por Luís Abdalla) — Nos tabuleiros médios e difíceis. Resolveu 100% dos tabuleiros
    que têm solução (os únicos 6 fracassos são os dois tabuleiros inconsistentes), contra 78 de 90
-   do LTN no total, e foi em média cerca de 12 vezes mais rápido (0,22 s contra 2,56 s). A
+   do LTN no total, e foi em média cerca de 12 vezes mais rápido (0,22 s contra 2,56 s, na máquina do
+   grupo; os tempos absolutos variam entre máquinas, mas a ordem de grandeza se mantém). A
    diferença na taxa de solução cresce com a dificuldade: o LTN resolve 100% dos fáceis, 83% dos
    médios e 77% dos difíceis, enquanto o LBM fica em 100%, 90% e 90% (o restante são os
    insatisfatíveis). A razão é que o SA aceita pioras ocasionais e consegue sair de mínimos
