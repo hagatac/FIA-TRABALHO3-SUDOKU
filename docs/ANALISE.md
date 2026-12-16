@@ -5,12 +5,22 @@
 
 > Preencha (>= 1200 palavras). Indique quem escreveu qual seção.
 
-## 1. Contexto e abordagens (150 palavras) — por [nome]
+## 1. Contexto e abordagens (150 palavras) — por Pessoa 3 (LBM)
 
-Explique em suas palavras:
-- por que o Sudoku é um problema de raciocínio (não de busca cega);
-- como LTN, LBM e MaxSAT implementam esse raciocínio;
-- por que o LBM é chamado de generativo.
+O Sudoku é um problema de **raciocínio**, não de busca cega: as regras R1–R5 restringem
+o espaço de 4^16 tabuleiros possíveis e resolver é encontrar um *modelo* da base de
+conhecimento. As três abordagens fazem isso de formas diferentes. O **LTN** relaxa as 64
+variáveis para graus de verdade em [0,1] e *deriva*: minimiza `1 − SatAgg(R1..R4)` por
+gradiente e lê a resposta com argmax. O **LBM** transforma cada cláusula em uma penalidade
+`φᵢ(x)` e define a energia `E(x) = λ·Σφᵢ(x)`; resolve *amostrando* estados de baixa energia
+por simulated annealing (Metropolis-Hastings). O **MaxSAT** raciocina *sobre a KB*: quando o
+solver deixa cláusulas violadas, uma heurística (degree, random ou greedy) escolhe pistas a
+relaxar e o solver é chamado de novo.
+
+O LBM é chamado de **generativo** porque `p(x) ∝ exp(−E(x))` é uma distribuição sobre
+configurações *completas* do tabuleiro, concentrada nos modelos da KB. Amostrar dela *produz*
+tabuleiros: não há entrada a classificar, só uma distribuição da qual sortear. Partindo do
+tabuleiro vazio, 200 sementes geraram 200 Sudokus válidos, 148 deles distintos.
 
 ## 2. Resultados (300 palavras + tabelas) — por [nome]
 
