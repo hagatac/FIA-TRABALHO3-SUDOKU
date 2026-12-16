@@ -78,26 +78,37 @@ dois métodos. Responda:
    distribuem entre as regras: R1 20,6%, R2 23,5%, R3 35,3% e R4 20,6% (seção 6 de
    `resultados_auto.md`). O LBM **pode violar R1**, isto é, deixar uma célula sem valor,
    porque a energia soma todas as cláusulas com o mesmo peso e o estado de menor energia de
-   um problema inconsistente não é necessariamente uma grade completa. **LTN:** nas 28
-   falhas, R1 = 0%, R2 = 35,1%, R3 = 45,5% e R4 = 19,5%. O LTN nunca viola R1 porque o argmax
-   sempre atribui um valor a cada célula; os conflitos aparecem em linhas, colunas e blocos.
-   Isso revela a natureza de cada mecanismo: o gradiente trabalha com valores *contínuos* e
-   só "decide" ao final (por isso falha na coordenação entre células, que é o que R2–R4
-   exigem), enquanto o LBM trabalha o tempo todo com estados *discretos* e trata a KB de forma
-   global e simétrica, de modo que suas falhas refletem a inconsistência real do tabuleiro, e
-   não uma limitação do método. Os 22 casos em que só o LTN falha mostram a diferença: o LBM
-   os resolve.
+   um problema inconsistente não é necessariamente uma grade completa. 
+
+   **LTN (por Pessoa 2).** Das 90 execuções, o LTN falhou em 12: 6 nos dois tabuleiros sem
+   solução (#10 e #20) e 6 em tabuleiros que têm solução (#12, #21 e #29). Nas falhas, as
+   violações foram R1 = 0%, R2 = 34,2%, R3 = 30,3% e R4 = 35,5%, ou seja, ficaram divididas de
+   forma parecida entre linhas, colunas e blocos. O LTN não viola R1 porque o argmax sempre
+   escolhe um número para cada célula; o erro aparece quando duas células escolhem o mesmo
+   número. Isso mostra a natureza do mecanismo: o gradiente trabalha com valores *contínuos* e
+   melhora a satisfação média das regras, mas uma média alta não garante que o tabuleiro lido no
+   final respeite todas elas. Já o LBM trabalha com estados *discretos* e conta cada cláusula
+   violada.
+
 
 ### 3.2 Discussão geral
-7. *Quando o LBM foi melhor?* — Em quase tudo. Resolveu 100% dos tabuleiros que têm solução
-   (os únicos 6 fracassos são os dois tabuleiros inconsistentes) contra 62 de 90 do LTN, e foi
-   de 5 a 12 vezes mais rápido (tempo médio 0,22 s contra 1,17 s; razão LBM/LTN de 0,08 nos
-   fáceis a 0,21 nos difíceis). A vantagem cresce com a dificuldade: o LTN resolve 93% dos
-   fáceis, 70% dos médios e 43% dos difíceis, enquanto o LBM fica em 100%, 90% e 90% (o
-   restante são os insatisfatíveis). A razão é que o SA aceita pioras ocasionais e consegue
-   sair de mínimos locais, ao passo que o gradiente do LTN fica preso em soluções fuzzy
-   "quase boas" cujo argmax viola R2–R4. Na concordância, nunca houve caso em que o LTN
-   resolveu e o LBM não.
+6. *Quando o LTN foi melhor? Por quê?* (por Pessoa 2) — Neste benchmark, o LTN não foi
+   melhor que o LBM em taxa de solução: não houve nenhum par (tabuleiro, semente) em que só o
+   LTN resolvesse, e ele foi mais rápido em apenas 1 dos 90 pares. O ponto forte dele aparece
+   nos tabuleiros fáceis, em que empata com o LBM (30 de 30) com tempo médio abaixo de
+   1 segundo (0,76 s, contra 0,04 s do LBM). Com 7 ou 8 pistas, a informação se propaga bem pelo gradiente e há pouca
+   ambiguidade. O LTN também sempre devolve uma grade completa, porque o argmax preenche todas
+   as células, mas isso não significa que a grade esteja certa.
+
+7. *Quando o LBM foi melhor?* — Nos tabuleiros médios e difíceis. Resolveu 100% dos tabuleiros
+   que têm solução (os únicos 6 fracassos são os dois tabuleiros inconsistentes), contra 78 de 90
+   do LTN no total, e foi em média cerca de 12 vezes mais rápido (0,22 s contra 2,56 s). A
+   diferença na taxa de solução cresce com a dificuldade: o LTN resolve 100% dos fáceis, 83% dos
+   médios e 77% dos difíceis, enquanto o LBM fica em 100%, 90% e 90% (o restante são os
+   insatisfatíveis). A razão é que o SA aceita pioras ocasionais e consegue sair de mínimos
+   locais, ao passo que o gradiente do LTN pode ficar preso em soluções fuzzy "quase boas" cujo
+   argmax viola R2–R4. Na concordância, quando os dois resolveram (78 pares), chegaram sempre ao
+   mesmo tabuleiro.
 
 10. *O LBM gerou soluções a partir do vazio?* — Sim. Com o tabuleiro vazio (nenhuma pista), 200
     sementes chegaram a energia zero, em 0,09 s em média, produzindo **148 grades distintas**
@@ -112,9 +123,16 @@ dois métodos. Responda:
     calibração (o máximo possível era 71%, pois 2 dos 7 tabuleiros testados eram impossíveis),
     contra 71% — isto é, 100% dos resolvíveis — com λ=1 e T de 1 a 0,1. Não prova insatisfatibilidade: num
     tabuleiro impossível apenas esgota o orçamento (~1,5 s com 3 reinícios) e devolve um
-    estado com violações. E escala mal: em 9×9 são 729 variáveis. _[Pessoa 2: limitações do
-    LTN; Pessoa 4: do MaxSAT]_
-    
+    estado com violações. E escala mal: em 9×9 são 729 variáveis. _[Pessoa 4: do MaxSAT]_
+
+    **LTN (por Pessoa 2):** é muito sensível à configuração. Com os operadores e o ruído
+    inicial testados primeiro, ele não resolveu nenhum dos 3 tabuleiros da amostra. O principal
+    problema estava na inicialização: com um ruído de desvio 0,1 o Adam provavelmente "decide" valores ao acaso
+    antes de as pistas se propagarem, por isso o tensor começa quase em zero (desvio 0,0001).
+    Mesmo calibrado, pode parar em mínimos locais (tabuleiros #12, #21 e #29) e não prova que um
+    tabuleiro é impossível: apenas gasta as 2000 iterações (cerca de 14 s na nossa máquina de
+    teste, contra menos de 1 s quando resolve). Além disso, a satisfação fuzzy pode ser alta
+    mesmo com o tabuleiro final inválido.    
 ## 4. Trace de resolução (obrigatório)
 
 Mostre pelo menos 3 casos completos com:
@@ -130,4 +148,7 @@ Mostre pelo menos 3 casos completos com:
 - Hinton (2002). Training products of experts by minimizing contrastive divergence.
 - Kirkpatrick, Gelatt & Vecchi (1983). Optimization by simulated annealing. *Science*, 220.
 - Claude (Anthropic) foi usado como assistente para escrever e depurar o `lbm_solver.py` e os scripts de calibração.
+- Badreddine et al. (2022). Logic Tensor Networks. *Artificial Intelligence*, 303.
+- LTNtorch (biblioteca usada no `ltn_solver.py`).
+- Claude (Anthropic) foi usado como assistente para escrever e testar o `ltn_solver.py` e as partes do LTN nesta análise.
 
