@@ -198,6 +198,42 @@ def summarize(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------------------
+# Execução em lote (paralela, retomável)
+# ---------------------------------------------------------------------------
+def _init_worker():
+    """1 thread de torch por processo (evita briga entre processos)."""
+    try:
+        import torch
+        torch.set_num_threads(1)
+    except ImportError:
+        pass
+
+
+def _task(args):
+    board, method, timeout, seed, board_idx, difficulty, n_sol = args
+    r = run_one(board, method, timeout=timeout, seed=seed)
+    r["difficulty"] = difficulty
+    r["board_idx"] = board_idx
+    r["n_solutions"] = n_sol
+    return r
+
+
+def _append_row(path: Path, row: dict) -> None:
+    pd.DataFrame([row]).to_csv(path, mode="a", index=False,
+                               header=not path.exists())
+
+
+def _finalize(path: Path, methods) -> pd.DataFrame:
+    """Lê o CSV acumulado, tira duplicatas e ordena (seed, tabuleiro, método)."""
+    df = pd.read_csv(path, dtype={"board_final": str})
+    df = df.drop_duplicates(["seed", "board_idx", "method"], keep="last")
+    ordem = {m: i for i, m in enumerate(methods)}
+    df = (df.assign(_o=df["method"].map(ordem).fillna(len(ordem)))
+            .sort_values(["seed", "board_idx", "_o"]).drop(columns="_o"))
+    df.to_csv(path, index=False)
+    return df
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--benchmark", type=Path, required=True)
@@ -207,27 +243,82 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--seeds", type=int, nargs="+", default=None,
                     help="várias sementes (sobrepõe --seed), ex.: --seeds 0 1 2")
+    ap.add_argument("--jobs", type=int, default=1,
+                    help="processos em paralelo (ex.: --jobs 4)")
+    ap.add_argument("--resume", action="store_true",
+                    help="se --out já existe, pula o que já foi rodado e "
+                         "acrescenta o resto (senão --out é recomeçado)")
+    ap.add_argument("--budget", type=float, default=None,
+                    help="para de iniciar execuções após N segundos "
+                         "(rode de novo com --resume para continuar)")
     args = ap.parse_args()
     seeds = args.seeds if args.seeds else [args.seed]
+    for m in args.methods:
+        _parse_method(m)                       # falha cedo se o nome é inválido
 
     bench = load_benchmark(args.benchmark)
     nsol = {i: _n_solutions(row["board"]) for i, row in bench.iterrows()}
-    total = len(bench) * len(args.methods) * len(seeds)
-    rows, done = [], 0
-    for seed in seeds:
-        for i, row in bench.iterrows():
-            for m in args.methods:
-                r = run_one(row["board"], m, timeout=args.timeout, seed=seed)
-                r["difficulty"] = row["difficulty"]
-                r["board_idx"] = i
-                r["n_solutions"] = nsol[i]
-                rows.append(r)
-                done += 1
-                print(f"[{done}/{total}] seed={seed} board={i} {m}: "
-                      f"solved={r['solved']} viol={r['n_viol']} "
-                      f"t={r['time']:.1f}s", flush=True)
-    df = pd.DataFrame(rows)
-    df.to_csv(args.out, index=False)
+
+    done = set()
+    if args.out.exists():
+        if args.resume:
+            old = pd.read_csv(args.out)
+            done = set(zip(old["seed"], old["board_idx"], old["method"]))
+        else:
+            args.out.unlink()
+
+    tasks = [(row["board"], m, args.timeout, seed, i, row["difficulty"], nsol[i])
+             for seed in seeds for i, row in bench.iterrows()
+             for m in args.methods if (seed, i, m) not in done]
+    total = len(tasks)
+    print(f"{total} execuções a fazer ({len(done)} já feitas)", flush=True)
+
+    t_start = time.perf_counter()
+    n_done = 0
+
+    def _report(r):
+        nonlocal n_done
+        _append_row(args.out, r)
+        n_done += 1
+        print(f"[{n_done}/{total}] seed={r['seed']} board={r['board_idx']} "
+              f"{r['method']}: solved={r['solved']} viol={r['n_viol']} "
+              f"t={r['time']:.1f}s", flush=True)
+
+    if args.jobs <= 1:
+        for t in tasks:
+            if args.budget and time.perf_counter() - t_start > args.budget:
+                print("orçamento de tempo esgotado; use --resume para continuar")
+                break
+            _report(_task(t))
+    else:
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+        with ProcessPoolExecutor(max_workers=args.jobs,
+                                 initializer=_init_worker) as ex:
+            it = iter(tasks)
+            pending = set()
+            exhausted = False
+            while pending or not exhausted:
+                while not exhausted and len(pending) < args.jobs:
+                    if args.budget and time.perf_counter() - t_start > args.budget:
+                        print("orçamento de tempo esgotado; "
+                              "use --resume para continuar")
+                        exhausted = True
+                        break
+                    t = next(it, None)
+                    if t is None:
+                        exhausted = True
+                        break
+                    pending.add(ex.submit(_task, t))
+                if not pending:
+                    break
+                fin = next(as_completed(pending))
+                pending.discard(fin)
+                _report(fin.result())
+
+    if not args.out.exists():
+        print("nada foi rodado")
+        return
+    df = _finalize(args.out, args.methods)
     print("\n=== Resumo ===")
     print(summarize(df).to_string())
 

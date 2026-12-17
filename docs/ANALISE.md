@@ -37,13 +37,48 @@ tabuleiro vazio, 200 sementes geraram 200 Sudokus válidos, 148 deles distintos 
 
 | Método | Resolvidos | Tempo (s) | Violações residuais |
 |---|---|---|---|
-| LTN | | | |
-| LBM | | | |
-| LTN + MaxSAT(degree) | | | |
-| LBM + MaxSAT(degree) | | | |
+| LTN | 30/30 | 2.36 | 0.00 |
+| LBM | 30/30 | 0.08 | 0.00 |
+| LTN + MaxSAT(degree) | 30/30 | 1.47 | 0.00 |
+| LBM + MaxSAT(degree) | 30/30 | 0.09 | 0.00 |
 
-### 2.2 Tabuleiros médios (10) — idem
-### 2.3 Tabuleiros difíceis (10) — idem
+### 2.2 Tabuleiros médios (10)
+
+| Método | Resolvidos | Tempo (s) | Violações residuais |
+|---|---|---|---|
+| LTN | 25/30 | 9.50 | 2.07 |
+| LBM | 27/30 | 0.51 | 1.30 |
+| LTN + MaxSAT(degree) | 27/30 | 15.28 | 1.20 |
+| LBM + MaxSAT(degree) | 30/30 | 0.47 | 0.00 |
+
+### 2.3 Tabuleiros difíceis (10)
+
+| Método | Resolvidos | Tempo (s) | Violações residuais |
+|---|---|---|---|
+| LTN | 23/30 | 13.29 | 3.00 |
+| LBM | 27/30 | 1.01 | 0.97 |
+| LTN + MaxSAT(degree) | 25/30 | 17.41 | 2.00 |
+| LBM + MaxSAT(degree) | 30/30 | 0.97 | 0.00 |
+
+*Como ler (por Hágata Rodrigues).* "Resolvidos" é x/n, com n = tabuleiros × 3 sementes (n=30 por
+dificuldade em todos os métodos). A tabela inclui os dois tabuleiros sem solução (#10 médio e #20
+difícil), que os métodos puros nunca resolvem porque preservam as pistas; por isso o teto deles é
+90% nos médios e nos difíceis. Com MaxSAT o LBM chega a 100% (90/90): só os 6 casos sem solução
+precisaram de reparo, e bastou 1 reparo (1 pista relaxada) em cada. O LTN+MaxSAT chega a
+82/90 (30/30, 27/30 e 25/30 em fáceis, médios e difíceis): em 12 execuções (#10, #12, #20 e #29
+nas 3 sementes, e #21 na semente 1) houve reparo, e em todas o laço relaxou **todas** as pistas
+(4 a 6 reparos, o número de pistas do tabuleiro), levando em média ~75 s. Só as 4 da semente 0
+terminaram com grade válida; nas sementes 1 e 2 as 8 execuções acabaram com 12 violações. A causa é
+que, sem nenhuma pista, o LTN parte do tabuleiro vazio e só converge com a semente 0 (216
+iterações; com as sementes 1 e 2 fica nas 2000 iterações, com 12 violações). Ou seja, quando o
+gradiente não resolve, o reparo do LTN acaba virando "resolver o Sudoku vazio", que ele faz mal.
+Mesmo quando "resolve" (semente 0), as pistas relaxadas mudam o problema (`clues_changed` médio 3,5
+nesses casos). As três heurísticas (degree, random, greedy) deram exatamente o mesmo número de
+reparos e o mesmo resultado nos 90 pares do LTN e nos 90 do LBM, porque o ranking só decide
+*qual* pista soltar primeiro e, nestes tabuleiros de 4 a 6 pistas, o laço acaba soltando todas.
+Os tempos são desta rodada (CPU de 1 núcleo) e variam por máquina; contagens de resolvidos e de
+violações são reprodutíveis com as mesmas sementes. As tabelas por heurística (§2.4) estão em
+`docs/resultados_auto.md` e em `python -m scripts.maxsat_table results.csv`.
 
 ### 2.4 Heurísticas do MaxSAT
 
@@ -78,6 +113,41 @@ dois métodos. Responda:
    regras (R1, R2, R3 ou R4)? E o LBM?
 
 **Respostas (por Hágata Rodrigues, perguntas 1–4; a 5 é de Adrya Vieira e Luís Abdalla):**
+
+1. *Solução idêntica?* (por Hágata Rodrigues) — Sim, sempre que os dois resolveram: nos 78
+   pares (tabuleiro × semente) em que LTN e LBM chegaram a uma grade válida, os tabuleiros finais
+   são exatamente iguais (0 células diferentes). Isso é esperado, pois 27 dos 30 tabuleiros têm
+   solução única. Os 12 pares restantes diferem em 1 a 11 células, e em todos pelo menos um dos
+   métodos falhou: em #12 e #29 o LTN parou 1 célula fora da solução que o LBM achou; em #21 (duas
+   soluções) a semente 1 difere em 11 células, porque o LTN falhou e o LBM caiu na outra
+   solução; em #10 e #20 (sem solução) os dois terminam em estados inválidos diferentes (4 a 7
+   células). Média de células diferentes por par: 0,00 nos fáceis, 0,63 nos médios e 1,07 nos
+   difíceis (tabela completa em `resultados_auto.md`, seção 2). No #21, quando os dois resolveram
+   com a mesma semente, chegaram à mesma das duas soluções (semente 0 → uma, semente 2 → a outra).
+2. *Qual chegou primeiro?* (por Hágata Rodrigues) — O LBM, em 89 dos 90 pares. Tempo médio
+   LTN × LBM: 2,36 s × 0,08 s nos fáceis, 9,50 s × 0,51 s nos médios e 13,29 s × 1,01 s nos
+   difíceis (8,39 s × 0,53 s no total, cerca de 16 vezes). A ordem não muda com a dificuldade; a
+   vantagem do LBM diminui um pouco (razão LBM/LTN de 0,035 nos fáceis para 0,076 nos difíceis).
+   A média do LTN é puxada para cima pelas falhas, que gastam as 2000 iterações (cerca de 45 s
+   nesta máquina, contra 2,7 s quando resolve); nas execuções que resolvem, o LBM gasta 0,3 s e
+   o LTN 2,7 s, cerca de 9 vezes. Os tempos absolutos variam entre máquinas (ver nota após §2.3).
+3. *Estabilidade?* (por Hágata Rodrigues) — Nos tabuleiros de solução única que resolvem, os dois
+   dão o mesmo final em todas as sementes. O resultado do LTN varia em 4 dos 30 tabuleiros (#10,
+   #12, #20, #21) e o do LBM em 3 (#10, #20, #21). No LTN a semente só muda o ruído inicial
+   (desvio 1e-4), então a variação é "converge ou não": #12 falha em 2 de 3 sementes, #21 em 1 e
+   #29 falha nas 3, sempre com 6 violações (mínimo local determinístico). Por isso a variância do
+   tempo do LTN é grande nos médios e difíceis (43,2 e 43,7 s², média entre tabuleiros), contra
+   0,47 s² nos fáceis. No LBM, a variância do tempo é pequena (0,03, 0,06 e 0,85 s²) e o final só
+   muda nos tabuleiros #10 e #20 (sem solução, em que as violações residuais oscilam, por exemplo
+   25, 8 e 6 no #10) e no #21, cujas duas soluções são sorteadas. Variância das violações
+   residuais (média por dificuldade): LTN 0,00 / 5,16 / 0,80; LBM 0,00 / 7,27 / 6,42, em fáceis /
+   médios / difíceis; no LBM ela vem só dos dois tabuleiros sem solução.
+4. *Qualidade?* (por Hágata Rodrigues) — Matriz de concordância (90 pares): ambos resolveram 78;
+   só o LTN resolveu 0; só o LBM resolveu 6; ambos falharam 6 (concordância 84/90 = 93%). Quando
+   ambos resolvem, as soluções são igualmente válidas (0 violações em R1–R4) e idênticas. Quando um
+   falha, o outro nem sempre falha: as falhas do LBM (#10 e #20, sem solução) são um subconjunto
+   das do LTN, que também falha em #12, #21 e #29, tabuleiros que têm solução e o LBM resolve. Nunca
+   ocorreu o inverso.
 
 5. *Padrão de erro?* — **LBM (por Luís Abdalla).** Das 90 execuções, o LBM falhou em 6, todas nos
    dois tabuleiros sem solução (#10 e #20) × 3 sementes. Nessas falhas as violações se

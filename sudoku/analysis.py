@@ -140,6 +140,100 @@ def q5_rule_pattern(df, methods=("ltn", "lbm")):
     return pd.DataFrame(rows)
 
 
+def label(method: str) -> str:
+    """'ltn+maxsat:random' -> 'LTN + MaxSAT(random)'; sem sufixo = degree."""
+    base, _, h = method.partition(":")
+    if "+maxsat" in base:
+        return f"{base.split('+')[0].upper()} + MaxSAT({h or 'degree'})"
+    return base.upper()
+
+
+MAIN_METHODS = ["ltn", "lbm", "ltn+maxsat", "lbm+maxsat"]
+
+
+def analise_tables(df) -> str:
+    """Tabelas §2.1-2.3 no formato do ANALISE.md (Resolvidos = x/n)."""
+    nomes = {"easy": "2.1 Tabuleiros fáceis", "medium": "2.2 Tabuleiros médios",
+             "hard": "2.3 Tabuleiros difíceis"}
+    out = []
+    for dif in DIFFS:
+        d = df[df.difficulty == dif]
+        if d.empty:
+            continue
+        rows = []
+        for m in MAIN_METHODS:
+            x = d[d.method == m]
+            if x.empty:
+                continue
+            rows.append({"Método": label(m),
+                         "Resolvidos": f"{int(x.solved.sum())}/{len(x)}",
+                         "Tempo (s)": x.time.mean(),
+                         "Violações residuais": x.n_viol.mean()})
+        out += [f"### {nomes[dif]}", "",
+                md_table(pd.DataFrame(rows), index=False, nd=2), ""]
+    return "\n".join(out)
+
+
+def heuristics_table(df) -> str:
+    """§2.4: reparos e tempo por heurística, para cada solver.
+
+    'todas' = todas as execuções do método; 'com reparo' = só os pares
+    (semente, tabuleiro) em que alguma heurística precisou reparar.
+    """
+    rows = []
+    for solver in ("ltn", "lbm"):
+        ms = [f"{solver}+maxsat", f"{solver}+maxsat:random",
+              f"{solver}+maxsat:greedy"]
+        sub = df[df.method.isin(ms)]
+        if sub.empty:
+            continue
+        key = sub.assign(k=list(zip(sub.seed, sub.board_idx)))
+        precisou = set(key[key.n_repairs > 0].k)
+        for m in ms:
+            x = key[key.method == m]
+            if x.empty:
+                continue
+            y = x[x.k.isin(precisou)]
+            rows.append({"Solver": solver.upper(),
+                         "Heurística": m.partition(":")[2] or "degree",
+                         "execuções": len(x),
+                         "resolvidas": int(x.solved.sum()),
+                         "reparos (todas)": x.n_repairs.mean(),
+                         "tempo s (todas)": x.time.mean(),
+                         "execuções com reparo": len(y),
+                         "reparos (com reparo)": y.n_repairs.mean() if len(y) else np.nan,
+                         "tempo s (com reparo)": y.time.mean() if len(y) else np.nan,
+                         "pistas alteradas (com reparo)":
+                             y.clues_changed.mean() if len(y) else np.nan})
+    return md_table(pd.DataFrame(rows), index=False, nd=2) if rows else ""
+
+
+README_INI = "<!-- RESULTADOS:INICIO -->"
+README_FIM = "<!-- RESULTADOS:FIM -->"
+
+
+def update_block(path: Path, text: str) -> None:
+    """Troca o trecho entre os marcadores README_INI/README_FIM por `text`."""
+    s = path.read_text(encoding="utf-8")
+    if README_INI not in s or README_FIM not in s:
+        raise SystemExit(f"marcadores {README_INI} / {README_FIM} não "
+                         f"encontrados em {path}")
+    a = s.index(README_INI) + len(README_INI)
+    b = s.index(README_FIM)
+    path.write_text(s[:a] + "\n" + text.strip() + "\n" + s[b:],
+                    encoding="utf-8")
+
+
+def readme_block(df) -> str:
+    seeds = sorted(df.seed.unique().tolist())
+    cab = (f"Gerado por `python -m sudoku.analysis` a partir de `results.csv` "
+           f"({len(df)} execuções, sementes {seeds}; 30 tabuleiros). "
+           f"Tempos dependem da máquina. Detalhes em "
+           f"`docs/resultados_auto.md`. Resolvidos = x/n, com n = tabuleiros × "
+           f"sementes rodadas.")
+    return cab + "\n\n" + analise_tables(df)
+
+
 def build_report(df) -> str:
     out = ["# Resultados gerados automaticamente",
            "",
@@ -149,7 +243,12 @@ def build_report(df) -> str:
            f"sementes: {sorted(df.seed.unique().tolist())} · "
            f"tabuleiros: {df.board_idx.nunique()}", ""]
     out += ["## 1. Resumo por dificuldade e método", "",
-            md_table(summary_table(df)), ""]
+            md_table(summary_table(df)), "",
+            "### Tabelas no formato do ANALISE.md (§2.1–2.3)", "",
+            analise_tables(df), ""]
+    ht = heuristics_table(df)
+    if ht:
+        out += ["### Heurísticas do MaxSAT (§2.4)", "", ht, ""]
     if "n_solutions" in df.columns:
         b = df.drop_duplicates("board_idx")
         unsat = b[b.n_solutions == 0].board_idx.tolist()
@@ -183,11 +282,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=Path("docs/resultados_auto.md"))
+    ap.add_argument("--readme", type=Path, default=None,
+                    help="README.md com os marcadores RESULTADOS:INICIO/FIM "
+                         "para atualizar a tabela de resultados")
     args = ap.parse_args()
     df = pd.read_csv(args.results, dtype={"board_final": str})
     rep = build_report(df)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(rep, encoding="utf-8")
+    if args.readme:
+        update_block(args.readme, readme_block(df))
     print(rep)
 
 
