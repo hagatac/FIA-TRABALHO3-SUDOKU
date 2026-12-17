@@ -47,6 +47,12 @@ tabuleiro vazio, 200 sementes geraram 200 Sudokus válidos, 148 deles distintos 
 
 ### 2.4 Heurísticas do MaxSAT
 
+O laço de reparo (`maxsat_repair.repair`) chama o solver (LTN ou LBM), conta as violações de R1–R4 no tabuleiro devolvido e, se houver alguma, usa uma heurística para escolher qual pista relaxar (`k_reset=1`, no máximo `max_iter=10` reparos). Só faz sentido resetar células que ainda são pistas, porque o solver já preenche todas as outras; se nenhuma pista aparece nas cláusulas violadas, sorteia-se uma das pistas restantes, e o laço para quando as pistas acabam. As três heurísticas ordenam as células que aparecem em cláusulas violadas:
+ 
+- **degree:** conta em quantas cláusulas violadas cada célula aparece e escolhe a maior contagem (empate: posição no tabuleiro).
+- **random:** sorteia uma das células envolvidas, com semente fixa (baseline).
+- **greedy:** para cada candidata, solta a pista e testa os 4 valores, guardando o menor número de violações que sobra; escolhe a célula com o menor valor. Não basta esvaziar a célula e contar, porque a contagem de violações do template trata célula vazia como violação: um tabuleiro com 1 célula errada tem 6 violações e passa a ter entre 19 e 25 depois de esvaziar qualquer célula.
+
 | Heurística | Nº médio de reparos | Tempo médio (s) |
 |---|---|---|
 | degree | | |
@@ -125,7 +131,9 @@ dois métodos. Responda:
     máximo possível era 71%, pois 2 dos 7 eram impossíveis),
     contra 71% — isto é, 100% dos resolvíveis — com λ=1 e T de 1 a 0,1. Não prova insatisfatibilidade: num
     tabuleiro impossível apenas esgota o orçamento (cerca de 2 s com 3 reinícios) e devolve um
-    estado com violações. E escala mal: em 9×9 são 729 variáveis. _[Rafaelly dos Anjos: do MaxSAT]_
+    estado com violações. E escala mal: em 9×9 são 729 variáveis. 
+    
+    **MaxSAT (por Rafaelly dos Anjos):** o nosso laço é uma heurística de busca local sobre as pistas, não um solver MaxSAT exato: não garante o menor número de pistas relaxadas, coisa que um solver exato obteria minimizando as cláusulas soft violadas. Ele também depende do solver de baixo: cada reparo é uma nova resolução completa (LTN ou LBM), então herda o custo e a aleatoriedade deles. Como as pistas são soft, o laço pode "resolver" alterando pistas, isto é, entregar a resposta de outro puzzle. Nos tabuleiros sem solução isso é inevitável, mas nos que têm solução ele pode descartar pistas corretas, porque as heurísticas olham para onde estão as violações, não para quais pistas estão erradas; por isso reportamos clues_changed junto da taxa de solução. Por fim, o greedy testa 4 valores por candidata sobre todas as cláusulas, o que é barato em 4×4, mas cresce rápido em 9×9.
 
     **LTN (por Adrya Vieira):** é muito sensível à configuração. Com os operadores e o ruído
     inicial testados primeiro, ele não resolveu nenhum dos 3 tabuleiros da amostra. O principal
@@ -170,3 +178,9 @@ Os traces do LTN e a comparação das heurísticas ficam com Adrya Vieira e Rafa
 - Badreddine et al. (2022). Logic Tensor Networks. *Artificial Intelligence*, 303.
 - LTNtorch (biblioteca usada no `ltn_solver.py`).
 - Claude (Anthropic) foi usado como assistente para escrever e testar o `ltn_solver.py` e as partes do LTN nesta análise.
+- Morris, P. (1993). The Breakout Method. AAAI. (heurística `degree`)
+- Dechter, R. (2003). Constraint Processing. Morgan Kaufmann. (heurística `degree`)
+- Selman, B., Kautz, H. & Cohen, B. (1994). Noise Strategies for Local Search. AAAI. (heurística `random`)
+- Cai, S. & Lei, Z. (2020). Tailored Local Search for SATLike. AAAI. (heurística `greedy`; título conforme a lista do enunciado)
+- Orvalho, Alenyà & Manyà (2026). MaxSAT-Based Feedback for Sudoku. arXiv.
+- Claude (Anthropic) foi usado como assistente para escrever e testar o `maxsat_repair.py`, o `tests/test_maxsat.py` e os scripts `scripts/maxsat_trace.py` e `scripts/maxsat_table.py`.
