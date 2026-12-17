@@ -77,27 +77,27 @@ python -m tests.test_kb
 ## Estrutura do repositório
 
 ```
-trabalho3-sudoku/
-├── README.md                        ← este arquivo (atualize ao terminar)
+FIA-TRABALHO3-SUDOKU/
+├── README.md                        ← este arquivo
 ├── results.csv                      ← resultados dos experimentos (gerado por sudoku.experiments)
-├── ENUNCIADO.tex / .pdf             ← enunciado completo
+├── relatorio.pdf                    ← relatório (formato SBC)
 ├── requirements.txt
 ├── .gitignore
 ├── docs/
-│   ├── ANALISE.md                   ← template que você preenche (entrega)
+│   ├── ANALISE.md                   ← análise crítica (entrega)
+│   ├── trace_ltn.md                 ← traces do LTN
 │   ├── traces_lbm.md                ← traces do LBM (gerado por scripts/lbm_trace.py)
 │   ├── traces_maxsat.md             ← traces do MaxSAT (gerado por scripts/maxsat_trace.py)
 │   └── resultados_auto.md           ← tabelas geradas por sudoku.analysis (não editar)
 ├── sudoku/
 │   ├── __init__.py
-│   ├── kb.py                        ← cláusulas R1–R5 (TODO)
-│   ├── ltn_solver.py                ← solucionador LTN (TODO em R2–R4)
-│   ├── lbm_solver.py                ← solucionador LBM (TODO)
-│   ├── maxsat_repair.py             ← laço MaxSAT (TODO)
+│   ├── kb.py                        ← cláusulas R1–R5 e build_kb
+│   ├── ltn_solver.py                ← solucionador LTN (R2–R4, loss, treino com Adam)
+│   ├── lbm_solver.py                ← solucionador LBM (energia + simulated annealing)
+│   ├── maxsat_repair.py             ← laço de reparo MaxSAT (degree, random, greedy)
 │   ├── experiments.py               ← reprodução dos experimentos
 │   ├── gen_benchmark.py             ← gera data/benchmark.csv (30 tabuleiros)
-│   ├── analysis.py                  ← comparação par a par LTN x LBM
-│   └── _grader.py                   ← NÃO MODIFICAR (uso do professor)
+│   └── analysis.py                  ← comparação par a par LTN x LBM
 ├── scripts/
 │   ├── calibrate_lbm.py             ← calibração do SA do LBM (λ, T, passos)
 │   ├── lbm_report.py                ← números do LBM para o ANALISE.md
