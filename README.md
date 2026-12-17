@@ -307,21 +307,3 @@ Gerado por `python -m sudoku.analysis` a partir de `results.csv` (720 execuçõe
 
 Scripts do LBM: `python -m pytest tests/test_lbm.py`, `python -m scripts.calibrate_lbm` (`--all` usa os 30 do benchmark), `python -m scripts.lbm_report` e `python -m scripts.lbm_trace`.
 
----
-
-## Entregáveis (no seu repositório GitHub)
-
-1. Código com **todos os `TODO`/`NotImplementedError` resolvidos**.
-2. `docs/ANALISE.md` preenchido (≥ 1200 palavras).
-3. `README.md` **atualizado** com:
-   - instruções de reprodução dos seus experimentos;
-   - tabela com os resultados obtidos;
-   - link para o vídeo de demonstração (opcional).
-4. (Opcional, +5%) `relatorio.pdf` ≤ 6 páginas, formato SBC.
-
----
-
-## Dúvidas
-
-- Abra uma **issue** no repositório da disciplina.
-- Ou mande e-mail para `edjard@icomp.ufam.edu.br`.
