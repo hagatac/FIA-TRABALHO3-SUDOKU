@@ -84,8 +84,6 @@ trabalho3-sudoku/
 ├── requirements.txt
 ├── .gitignore
 ├── docs/
-│   ├── teoria.md                    ← leitura obrigatória
-│   ├── neurosymbolic_resumo.md      ← resumo de NeSy AI
 │   ├── ANALISE.md                   ← template que você preenche (entrega)
 │   ├── traces_lbm.md                ← traces do LBM (gerado por scripts/lbm_trace.py)
 │   ├── traces_maxsat.md             ← traces do MaxSAT (gerado por scripts/maxsat_trace.py)
